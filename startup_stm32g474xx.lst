@@ -51,32 +51,32 @@ ARM Macro Assembler    Page 1
    32 00000000         ;   <o> Stack Size (in Bytes) <0x0-0xFFFFFFFF:8>
    33 00000000         ; </h>
    34 00000000         
-   35 00000000 00000400 
+   35 00000000 00001000 
                        Stack_Size
-                               EQU              0x400
+                               EQU              0x1000
    36 00000000         
    37 00000000                 AREA             STACK, NOINIT, READWRITE, ALIGN
 =3
    38 00000000         Stack_Mem
                                SPACE            Stack_Size
-   39 00000400         __initial_sp
-   40 00000400         
-   41 00000400         
-   42 00000400         ; <h> Heap Configuration
+   39 00001000         __initial_sp
+   40 00001000         
+   41 00001000         
+   42 00001000         ; <h> Heap Configuration
 
 
 
 ARM Macro Assembler    Page 2 
 
 
-   43 00000400         ;   <o>  Heap Size (in Bytes) <0x0-0xFFFFFFFF:8>
-   44 00000400         ; </h>
-   45 00000400         
-   46 00000400 00000200 
+   43 00001000         ;   <o>  Heap Size (in Bytes) <0x0-0xFFFFFFFF:8>
+   44 00001000         ; </h>
+   45 00001000         
+   46 00001000 00000200 
                        Heap_Size
                                EQU              0x200
-   47 00000400         
-   48 00000400                 AREA             HEAP, NOINIT, READWRITE, ALIGN=
+   47 00001000         
+   48 00001000                 AREA             HEAP, NOINIT, READWRITE, ALIGN=
 3
    49 00000000         __heap_base
    50 00000000         Heap_Mem
@@ -806,12 +806,12 @@ ARM Macro Assembler    Page 13
   484 0000001C                 END
               00000000 
               00000000 
-Command Line: --debug --xref --diag_suppress=9931 --cpu=Cortex-M4.fp --apcs=int
-erwork --depend=can_03\startup_stm32g474xx.d -ocan_03\startup_stm32g474xx.o -I.
-\RTE\_CAN_03 -I"D:\Program Files\Keil5\ARM\PACK\ARM\CMSIS\5.0.1\CMSIS\Include" 
---predefine="__MICROLIB SETA 1" --predefine="__UVISION_VERSION SETA 524" --pred
-efine="_RTE_ SETA 1" --predefine="STM32G474xx SETA 1" --list=startup_stm32g474x
-x.lst startup_stm32g474xx.s
+Command Line: --debug --xref --diag_suppress=9931,A1950W --cpu=Cortex-M4.fp.sp 
+--depend=can_03\startup_stm32g474xx.d -ocan_03\startup_stm32g474xx.o -I../Drive
+rs/CMSIS/Include -I.\RTE\_CAN_03 -IC:\Users\Lenovo\AppData\Local\Arm\Packs\ARM\
+CMSIS\6.2.0\CMSIS\Core\Include --predefine="__MICROLIB SETA 1" --predefine="__U
+VISION_VERSION SETA 543" --predefine="STM32G474xx SETA 1" --predefine="_RTE_ SE
+TA 1" --list=startup_stm32g474xx.lst startup_stm32g474xx.s
 
 
 
@@ -834,7 +834,7 @@ Symbol: Stack_Mem
    Uses
       None
 Comment: Stack_Mem unused
-__initial_sp 00000400
+__initial_sp 00001000
 
 Symbol: __initial_sp
    Definitions
@@ -2054,7 +2054,7 @@ Symbol: Heap_Size
    Uses
       At line 50 in file startup_stm32g474xx.s
 Comment: Heap_Size used once
-Stack_Size 00000400
+Stack_Size 00001000
 
 Symbol: Stack_Size
    Definitions

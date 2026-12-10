@@ -12,7 +12,17 @@ void GM6020_Init(FDCAN_HandleTypeDef *hfdcan)
 	filter.FilterConfig = FDCAN_FILTER_TO_RXFIFO0;
 	filter.FilterID1 = 0x200;// 基准ID ID1~7->0x205~0x20B
 	filter.FilterID2 = 0x7F0;// 掩码
-    HAL_FDCAN_ConfigFilter(hfdcan, &filter);
+
+	/* 不匹配的帧和远程帧一律丢弃。
+	 * 以前 hfdcan1.Init.StdFiltersNbr = 0，标准滤波器根本不生效（LSS=0），
+	 * FIFO0 实际上在收总线上的所有帧，任何节点发来的 DLC>8 报文都会进来。*/
+	HAL_FDCAN_ConfigGlobalFilter(hfdcan, FDCAN_REJECT, FDCAN_REJECT,
+	                             FDCAN_REJECT_REMOTE, FDCAN_REJECT_REMOTE);
+
+	if (HAL_FDCAN_ConfigFilter(hfdcan, &filter) != HAL_OK)
+	{
+		Error_Handler();   /* 滤波器没配好就不要再跑，否则收到的是无过滤数据 */
+	}
     // 发送帧头
     tx_header.IdType = FDCAN_STANDARD_ID;
     tx_header.TxFrameType = FDCAN_DATA_FRAME;
@@ -23,9 +33,15 @@ void GM6020_Init(FDCAN_HandleTypeDef *hfdcan)
     tx_header.TxEventFifoControl = FDCAN_NO_TX_EVENTS;
     tx_header.MessageMarker = 0;
     // 启动CAN
-	HAL_FDCAN_Start(hfdcan);
+	if (HAL_FDCAN_Start(hfdcan) != HAL_OK)
+	{
+		Error_Handler();
+	}
 	// 启动FIFO收到新值的中断
-	HAL_FDCAN_ActivateNotification(hfdcan, FDCAN_IT_RX_FIFO0_NEW_MESSAGE, 0);
+	if (HAL_FDCAN_ActivateNotification(hfdcan, FDCAN_IT_RX_FIFO0_NEW_MESSAGE, 0) != HAL_OK)
+	{
+		Error_Handler();
+	}
 }
 
 // GM6020电机解包函数
@@ -54,7 +70,7 @@ void GM6020_Decode(uint8_t *rx_data, GM6020_Motor *motor)
     int16_t raw_current = (uint16_t)rx_data[4] << 8 | (uint16_t)rx_data[5]; // 实际转矩电流
     // 数值缩放
     motor->feedback.angle_degree = raw_angle * 360.0f / 8192.0f;
-    motor->feedback.total_angle_degree = motor->total_angle_pulse * 360.0f / 8192.0f; 
+    motor->feedback.total_angle_degree = motor->total_angle_pulse * 360.0f / 8192.0f;
     motor->feedback.speed_rpm = raw_speed;
     motor->feedback.current_ampere = raw_current * 20.0f / 16384.0f;
     motor->feedback.temp = rx_data[6];
